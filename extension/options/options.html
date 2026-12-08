@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calm Feed settings</title>
+  <link rel="stylesheet" href="../popup/popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <header class="page-header">
+    <h1>Calm Feed settings</h1>
+    <span id="saved" class="muted" role="status">Changes save automatically.</span>
+  </header>
+
+  <form id="form">
+    <section>
+      <h2>Filtering</h2>
+      <label><input type="checkbox" id="enabled"> Enable filtering</label>
+      <label class="field">Mode
+        <select id="mode">
+          <option value="hide">Hide</option>
+          <option value="blur">Blur (click to reveal)</option>
+        </select>
+      </label>
+      <label class="field">Sensitivity: 1 is strict, 5 is broad
+        <input type="range" id="sensitivity" min="1" max="5" step="1">
+      </label>
+      <h3>Categories</h3>
+      <div id="categoryPreferences" class="check-list"></div>
+      <h3>Sites</h3>
+      <div id="sitePreferences" class="check-list"></div>
+    </section>
+
+    <section>
+      <h2>Your topics</h2>
+      <p class="muted">
+        Filter anything else, such as crypto, politics or spoilers. Keywords match instantly, and example posts guide the on-device model.
+      </p>
+      <div id="customCategories" class="topic-list"></div>
+      <div class="buttons"><button id="addCategory" type="button">Add a topic</button></div>
+    </section>
+
+    <section>
+      <h2>Never filter</h2>
+      <p class="muted">Posts containing any of these words or phrases (one per line) are always shown.</p>
+      <textarea id="allowKeywords" rows="4" placeholder="weekend plans&#10;family"></textarea>
+    </section>
+
+    <section>
+      <details>
+        <summary><h2>Extra keywords for built-in categories</h2></summary>
+        <p class="muted">One word or phrase per line. A match filters the post immediately.</p>
+        <div id="builtinKeywords"></div>
+      </details>
+    </section>
+
+    <section>
+      <h2>Detection</h2>
+      <p class="muted">
+        Keyword rules always run first. Posts they do not catch are checked by the built-in MiniLM model in your browser.
+        Post text never leaves your computer.
+      </p>
+      <label><input type="checkbox" id="mlEnabled"> Use on-device MiniLM semantic filtering</label>
+      <div class="buttons"><button id="test" type="button">Test detection</button></div>
+      <p id="testResult" class="muted" role="status"></p>
+    </section>
+
+    <section>
+      <h2>History</h2>
+      <p class="muted">Keep filtered posts on this computer (up to 20,000) to browse in Insights.</p>
+      <label><input type="checkbox" id="historyEnabled"> Save filtered posts</label>
+    </section>
+
+    <section>
+      <h2>Share preferences</h2>
+      <p class="muted">Profiles contain your filters and custom topics.</p>
+      <div class="buttons">
+        <button id="exportProfile" type="button">Export profile</button>
+        <button id="importProfile" type="button">Import profile</button>
+        <button id="resetDefaults" class="quiet" type="button">Reset to defaults</button>
+        <input id="profileFile" type="file" accept="application/json,.json" hidden>
+      </div>
+      <p id="profileStatus" class="muted" role="status"></p>
+    </section>
+  </form>
+
+  <script src="../src/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

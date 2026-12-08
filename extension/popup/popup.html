@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calm Feed</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>Calm Feed</h1>
+    <label class="switch"><input type="checkbox" id="enabled"> On</label>
+  </header>
+  <p id="stats" class="muted">Open X, LinkedIn, Reddit or YouTube.</p>
+
+  <fieldset id="categories">
+    <legend>Filter</legend>
+  </fieldset>
+
+  <label class="row">Mode
+    <select id="mode">
+      <option value="hide">Hide</option>
+      <option value="blur">Blur (click to reveal)</option>
+    </select>
+  </label>
+  <label class="row">Sensitivity
+    <span class="range"><small>Strict</small><input type="range" id="sensitivity" min="1" max="5" step="1"><small>Broad</small></span>
+  </label>
+
+  <div class="buttons">
+    <button id="reveal">Reveal on this page</button>
+  </div>
+  <div class="buttons">
+    <button id="options">Settings</button>
+    <button id="insights">Insights</button>
+  </div>
+  <script src="../src/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

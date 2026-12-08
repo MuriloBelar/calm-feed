@@ -1,0 +1,91 @@
+body {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+h1 {
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: 15px;
+  margin: 18px 0 4px;
+}
+
+textarea,
+input:not([type="checkbox"]):not([type="file"]),
+select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px;
+  margin-top: 4px;
+  font: inherit;
+}
+
+.field {
+  display: block;
+  margin: 10px 0;
+}
+
+.buttons button {
+  flex: 0 0 auto;
+  padding: 7px 16px;
+}
+
+.check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.check-list label {
+  white-space: nowrap;
+}
+
+.topic-editor {
+  border: 1px solid #d9e0e5;
+  border-radius: 10px;
+  margin: 12px 0;
+  padding: 8px 14px 14px;
+}
+
+.topic-editor legend {
+  font-weight: 600;
+  padding: 0 5px;
+}
+
+.topic-editor textarea {
+  resize: vertical;
+}
+
+.quiet {
+  opacity: 0.8;
+}
+
+.page-header {
+  position: sticky;
+  top: 0;
+  padding: 8px 0;
+  background: #fff;
+  z-index: 1;
+}
+
+h3 {
+  font-size: 13px;
+  margin: 14px 0 6px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+summary h2 {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page-header { background: #111827; }
+  .topic-editor { border-color: #374151; }
+  a { color: #93c5fd; }
+}
