@@ -1,0 +1,14 @@
+.calm-feed-hidden {
+  display: none !important;
+}
+
+.calm-feed-blurred {
+  filter: blur(14px) saturate(0.4) !important;
+  opacity: 0.55 !important;
+  cursor: pointer !important;
+  transition: filter 0.15s ease;
+}
+
+.calm-feed-blurred * {
+  pointer-events: none !important;
+}

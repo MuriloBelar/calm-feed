@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calm Feed Insights</title>
+  <link rel="stylesheet" href="insights.css">
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">CALM FEED</p>
+        <h1>Insights</h1>
+        <p class="subtitle">A private view of the posts your filter caught.</p>
+      </div>
+      <div class="actions">
+        <select id="exportFormat" aria-label="Export format">
+          <option value="jsonl">JSONL</option>
+          <option value="csv">CSV</option>
+        </select>
+        <button id="refresh" class="quiet">Refresh</button>
+        <button id="export">Export</button>
+        <button id="clear" class="quiet">Clear history</button>
+      </div>
+    </header>
+
+    <p id="status" class="status" role="status">Loading your local history…</p>
+
+    <section id="metrics" class="metric-grid" aria-label="History totals"></section>
+
+    <section class="chart-grid" aria-label="Filter analytics">
+      <article class="panel">
+        <h2>Categories</h2>
+        <div id="categoryChart" class="bar-chart"></div>
+      </article>
+      <article class="panel">
+        <h2>Sites</h2>
+        <div id="siteChart" class="bar-chart"></div>
+      </article>
+      <article class="panel">
+        <h2>Detection layer</h2>
+        <div id="layerChart" class="bar-chart"></div>
+      </article>
+      <article class="panel daily-panel">
+        <h2>Blocked posts by day <span>Last 30 active days</span></h2>
+        <div id="dailyChart" class="daily-chart"></div>
+      </article>
+    </section>
+
+    <section class="panel terms-panel">
+      <h2>Recurring terms</h2>
+      <div id="topTerms" class="term-list"></div>
+    </section>
+
+    <section class="panel records-panel">
+      <div class="records-heading">
+        <div>
+          <h2>Recent filtered posts</h2>
+          <p id="recordCount" class="muted"></p>
+        </div>
+        <input id="search" type="search" placeholder="Search recent posts" aria-label="Search recent posts">
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Seen</th><th>Site</th><th>Categories</th><th>Layer</th><th>Post</th><th>Revealed</th></tr>
+          </thead>
+          <tbody id="records"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="footnote">History is stored in this browser profile. Turn off “Save filtered posts” in Settings to stop collecting new records.</p>
+  </main>
+  <script src="../src/history-core.js"></script>
+  <script src="../src/history-store.js"></script>
+  <script src="insights.js"></script>
+</body>
+</html>
