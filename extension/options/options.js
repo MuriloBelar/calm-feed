@@ -2,8 +2,10 @@ const api = chrome;
 const $ = (id) => document.getElementById(id);
 const lines = (value) => value.split('\n');
 let settings = CalmFeedSettings.normalize();
-let saveTimer = null;
 let lastSaved = null;
+let dirty = false;
+let editVersion = 0;
+let saveQueue = Promise.resolve();
 
 function element(tag, properties = {}, children = []) {
   const node = Object.assign(document.createElement(tag), properties);
@@ -26,82 +28,69 @@ function readForm() {
     enabled: $('enabled').checked,
     mode: $('mode').value,
     sensitivity: Number($('sensitivity').value),
-    categories: Object.fromEntries([...document.querySelectorAll('[data-category]')]
-      .map((input) => [input.dataset.category, input.checked])),
+    categories: {
+      ...settings.categories,
+      ...Object.fromEntries([...document.querySelectorAll('[data-category]')]
+        .map((input) => [input.dataset.category, input.checked])),
+    },
     sites: Object.fromEntries([...document.querySelectorAll('[data-site]')]
       .map((input) => [input.dataset.site, input.checked])),
-    customCategories: [...document.querySelectorAll('[data-topic-index]')].map((editor) => {
-      const field = (name) => editor.querySelector(`[data-topic-field="${name}"]`).value;
-      return {
-        id: settings.customCategories[Number(editor.dataset.topicIndex)]?.id,
-        label: field('label'),
-        description: field('description'),
-        keywords: lines(field('keywords')),
-        examples: lines(field('examples')),
-      };
-    }),
+    customCategories: settings.customCategories,
     categoryKeywords: Object.fromEntries([...document.querySelectorAll('[data-category-keywords]')]
       .map((input) => [input.dataset.categoryKeywords, lines(input.value)])),
     allowKeywords: lines($('allowKeywords').value),
     mlEnabled: $('mlEnabled').checked,
     historyEnabled: $('historyEnabled').checked,
   };
-  // Keep the toggle state of topics so a renamed topic stays enabled or disabled.
-  for (const topic of value.customCategories) {
-    if (topic.id && value.categories[topic.id] === undefined) value.categories[topic.id] = settings.categories[topic.id];
-  }
   settings = CalmFeedSettings.normalize(value);
 }
 
 async function save() {
-  clearTimeout(saveTimer);
-  saveTimer = null;
+  const version = editVersion;
   readForm();
   const serialized = JSON.stringify(settings);
-  if (serialized !== lastSaved) {
-    await api.storage.local.set({ settings });
-    lastSaved = serialized;
-  }
+  const snapshot = settings;
+  const pendingSave = saveQueue.catch(() => {}).then(async () => {
+    if (serialized !== lastSaved) {
+      await api.storage.local.set({ settings: snapshot });
+      lastSaved = serialized;
+    }
+  });
+  saveQueue = pendingSave;
+  await pendingSave;
   renderCategories();
-  $('saved').textContent = 'Saved.';
+  if (version === editVersion) dirty = false;
+  $('saved').textContent = dirty ? 'Unsaved changes.' : 'Saved.';
 }
 
-// Re-rendered on save so renamed topics show their new name in the category list.
 function renderCategories() {
-  $('categoryPreferences').replaceChildren(...CalmFeedSettings.allCategories(settings)
+  $('categoryPreferences').replaceChildren(...CalmFeedSettings.builtinCategories
     .map(({ id, label }) => checkbox(label, settings.categories[id], { category: id })));
 }
 
-function scheduleSave() {
-  $('saved').textContent = 'Saving…';
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(save, 400);
+function markDirty() {
+  dirty = true;
+  editVersion += 1;
+  $('saved').textContent = 'Unsaved changes.';
 }
 
 function renderTopic(topic, index) {
-  const legend = element('legend', { textContent: topic.label });
-  const fields = [
-    ['label', 'Topic name', 'input', topic.label],
-    ['description', 'Description (optional note)', 'textarea', topic.description],
-    ['keywords', 'Keywords (one per line)', 'textarea', topic.keywords.join('\n')],
-    ['examples', 'Example posts (one per line, optional)', 'textarea', topic.examples.join('\n')],
-  ].map(([name, label, tag, value]) => {
-    const input = element(tag, { value: value || '' });
-    input.dataset.topicField = name;
-    if (tag === 'textarea') input.rows = name === 'description' ? 2 : 3;
-    if (name === 'label') input.addEventListener('input', () => { legend.textContent = input.value || 'Untitled topic'; });
-    return textField(label, input);
+  const label = element('span', { className: 'topic-chip__label', textContent: topic.label });
+  const remove = element('button', {
+    type: 'button',
+    className: 'topic-chip__remove',
+    textContent: '×',
+    ariaLabel: `Remove ${topic.label}`,
   });
-  const remove = element('button', { type: 'button', className: 'quiet', textContent: 'Remove topic' });
   remove.addEventListener('click', async () => {
     readForm();
     settings.customCategories.splice(index, 1);
+    settings = CalmFeedSettings.normalize(settings);
+    markDirty();
     render();
     await save();
   });
-  const editor = element('fieldset', { className: 'topic-editor' }, [legend, ...fields, remove]);
-  editor.dataset.topicIndex = String(index);
-  return editor;
+  return element('span', { className: 'topic-chip' }, [label, remove]);
 }
 
 function render() {
@@ -112,7 +101,9 @@ function render() {
   $('sitePreferences').replaceChildren(...Object.entries(CalmFeedSettings.siteLabels)
     .map(([id, label]) => checkbox(label, settings.sites[id], { site: id })));
   $('customCategories').replaceChildren(...settings.customCategories.map(renderTopic));
-  $('addCategory').disabled = settings.customCategories.length >= CalmFeedSettings.maxTopics;
+  const atTopicLimit = settings.customCategories.length >= CalmFeedSettings.maxTopics;
+  $('topicInput').disabled = atTopicLimit;
+  $('addCategory').disabled = atTopicLimit;
   $('builtinKeywords').replaceChildren(...CalmFeedSettings.builtinCategories.map(({ id, label }) => {
     const input = element('textarea', { rows: 2, value: (settings.categoryKeywords[id] || []).join('\n') });
     input.dataset.categoryKeywords = id;
@@ -135,8 +126,14 @@ function describeHealth(response) {
   return mlText;
 }
 
-$('form').addEventListener('input', scheduleSave);
-$('form').addEventListener('change', scheduleSave);
+$('form').addEventListener('input', (event) => {
+  if (event.target !== $('topicInput')) markDirty();
+});
+$('form').addEventListener('change', (event) => {
+  if (event.target === $('topicInput')) return;
+  markDirty();
+  save();
+});
 $('form').addEventListener('submit', (event) => event.preventDefault());
 
 $('test').addEventListener('click', async () => {
@@ -146,16 +143,45 @@ $('test').addEventListener('click', async () => {
   $('testResult').textContent = describeHealth(response);
 });
 
-$('addCategory').addEventListener('click', async () => {
+async function addTopic() {
+  const input = $('topicInput');
+  const label = input.value.trim();
+  const status = $('topicStatus');
+  if (!label) {
+    status.textContent = 'Enter a word or phrase first.';
+    input.focus();
+    return;
+  }
+  if (settings.customCategories.some((topic) => topic.label.toLowerCase() === label.toLowerCase())) {
+    status.textContent = 'That topic is already in your list.';
+    input.select();
+    return;
+  }
+  if (settings.customCategories.length >= CalmFeedSettings.maxTopics) {
+    status.textContent = `You can add up to ${CalmFeedSettings.maxTopics} topics.`;
+    render();
+    return;
+  }
+
   readForm();
-  let number = settings.customCategories.length + 1;
-  while (settings.customCategories.some(({ label }) => label === `New topic ${number}`)) number += 1;
-  settings.customCategories.push({ label: `New topic ${number}`, description: '', keywords: [], examples: [] });
+  settings.customCategories.push({ label, description: '', keywords: [label], examples: [label] });
   settings = CalmFeedSettings.normalize(settings);
+  input.value = '';
+  status.textContent = `${label} added.`;
+  markDirty();
   render();
   await save();
-  document.querySelector('[data-topic-index]:last-of-type [data-topic-field="label"]')?.select();
+  if (!input.disabled) input.focus();
+}
+
+$('addCategory').addEventListener('click', addTopic);
+$('topicInput').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    addTopic();
+  }
 });
+$('topicInput').addEventListener('input', () => { $('topicStatus').textContent = ''; });
 
 $('exportProfile').addEventListener('click', () => {
   readForm();
@@ -191,11 +217,11 @@ $('resetDefaults').addEventListener('click', async () => {
   $('profileStatus').textContent = 'Preferences reset to defaults.';
 });
 
-// Save pending edits if the tab is closed during the debounce window.
-window.addEventListener('pagehide', () => { if (saveTimer) save(); });
+window.addEventListener('pagehide', () => { if (dirty) save(); });
 
 CalmFeedSettings.load(api).then((loaded) => {
   settings = loaded;
   lastSaved = JSON.stringify(settings);
+  dirty = false;
   render();
 });

@@ -5,15 +5,14 @@ const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 
 const root = resolve(__dirname, '..');
-const modelRevision = '751bff37182d3f1213fa05d7196b954e230abad9';
-const modelId = 'Xenova/all-MiniLM-L6-v2';
+const modelRevision = '2c4055b12046f11709e9df2c122e59ffbdc2f900';
+const modelId = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
 const modelDirectory = join(root, 'extension', 'models', modelId);
 const modelFiles = [
   'config.json',
   'special_tokens_map.json',
   'tokenizer.json',
   'tokenizer_config.json',
-  'vocab.txt',
   'onnx/model_quantized.onnx',
 ];
 const vendorDirectory = join(root, 'extension', 'vendor');

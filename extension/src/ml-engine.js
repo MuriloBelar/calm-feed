@@ -1,7 +1,7 @@
 import { env, pipeline } from '../vendor/transformers.min.js';
 import './ml-core.js';
 
-const modelId = 'Xenova/all-MiniLM-L6-v2';
+const modelId = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
 const wasmBase = chrome.runtime.getURL('vendor/');
 const wasm = env.backends.onnx.wasm || (env.backends.onnx.wasm = {});
 wasm.wasmPaths = {
@@ -62,7 +62,7 @@ function getCachedEmbedder(extractor) {
 function getPrototypes(extractor, customCategories = []) {
   const extraSets = Object.fromEntries(customCategories
     .filter((topic) => topic && typeof topic.id === 'string')
-    .map((topic) => [topic.id, Array.isArray(topic.examples) ? topic.examples : []]));
+    .map((topic) => [topic.id, CalmFeedMLCore.topicExamples(topic)]));
   const signature = JSON.stringify(extraSets);
   if (!prototypeCache.has(signature)) {
     prototypeCache.clear();

@@ -194,9 +194,17 @@
     return false;
   }
 
+  function filterSettingsKey(value) {
+    const { historyEnabled, ...filterSettings } = value;
+    return JSON.stringify(filterSettings);
+  }
+
   function handleStorageChange(changes, area) {
     if (area !== 'local' || !changes.settings || !alive()) return;
-    settings = CalmFeedSettings.normalize(changes.settings.newValue);
+    const nextSettings = CalmFeedSettings.normalize(changes.settings.newValue);
+    const filterChanged = filterSettingsKey(nextSettings) !== filterSettingsKey(settings);
+    settings = nextSettings;
+    if (!filterChanged) return;
     [...flagged].forEach(clear);
     seenText = new WeakMap();
     revealed = new WeakSet();

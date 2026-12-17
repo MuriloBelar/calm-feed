@@ -130,7 +130,7 @@
       mlEnabled: value.mlEnabled,
       sensitivity: value.sensitivity,
       enabledCategories: enabledCategories(value),
-      customCategories: Object.fromEntries(value.customCategories.map(({ id, examples }) => [id, examples])),
+      customCategories: Object.fromEntries(value.customCategories.map(({ id, label, examples }) => [id, { label, examples }])),
     });
   }
 
