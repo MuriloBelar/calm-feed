@@ -2,7 +2,7 @@ importScripts('settings.js', 'history-core.js', 'history-store.js');
 
 const api = chrome;
 const contentScripts = ['src/settings.js', 'src/classifier.js', 'src/sites.js', 'src/content.js'];
-const minilmModel = 'Xenova/all-MiniLM-L6-v2';
+const minilmModel = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
 const cacheLimit = 2000;
 const cache = new Map();
 let settingsPromise = null;

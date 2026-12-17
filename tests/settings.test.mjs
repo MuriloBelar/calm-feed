@@ -44,6 +44,10 @@ test('semantic key changes for sensitivity, example, and category-toggle edits',
     ...settings,
     customCategories: settings.customCategories.map((topic) => ({ ...topic, examples: ['A different sports post'] })),
   })), semanticKey(settings));
+  assert.notEqual(semanticKey(normalize({
+    ...settings,
+    customCategories: settings.customCategories.map((topic) => ({ ...topic, label: 'Other sports' })),
+  })), semanticKey(settings));
   assert.notEqual(semanticKey(normalize({ ...settings, categories: { ...settings.categories, ai: false } })), semanticKey(settings));
   assert.notEqual(semanticKey(normalize({ ...settings, mlEnabled: false })), semanticKey(settings));
 });

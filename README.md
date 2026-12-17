@@ -21,7 +21,7 @@ Everything runs on your computer. Post text is never sent to a hosted service.
 git clone https://github.com/MuriloBelar/calm-feed.git
 cd calm-feed
 npm ci
-npm run setup     # downloads the on-device MiniLM model (~23 MB) and the ONNX runtime into extension/
+npm run setup     # downloads the multilingual on-device MiniLM model (~118 MB) and ONNX runtime into extension/
 ```
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
@@ -35,7 +35,7 @@ Use **Settings → Detection → Test detection** to confirm the on-device model
 Each post goes through up to two layers:
 
 1. **Keyword rules** (`src/classifier.js`): weighted phrase lists, your topic keywords, and extra keywords you add to the built-in categories. Instant.
-2. **On-device MiniLM** (`src/ml-core.js`, `src/ml-engine.js`): posts the keywords didn't catch are compared with example sentences using a sentence-embedding model. It is example matching, not a fine-tuned classifier, so expect some misses and false positives.
+2. **On-device multilingual MiniLM** (`src/ml-core.js`, `src/ml-engine.js`): posts the keywords didn't catch are compared with English and Portuguese example sentences using a multilingual sentence-embedding model. It is example matching, not a fine-tuned classifier, so expect some misses and false positives.
 
 **Never filter** words override both layers. **Sensitivity** (1 = strict, 5 = broad) applies to both layers.
 
@@ -44,7 +44,7 @@ Each post goes through up to two layers:
 - **Popup**: turn filtering on or off, toggle categories, choose **Hide** or **Blur (click to reveal)**, set sensitivity, or reveal everything on the current page.
 - **Settings** (saved automatically):
   - **Filtering**: mode, sensitivity, categories and sites.
-  - **Your topics** (up to 20): a name, an optional description note, keywords (instant match), and optional example posts (used by MiniLM).
+  - **Your topics** (up to 20): add a word or phrase; keyword matches are instant, and the multilingual model can catch related wording, including Portuguese.
   - **Never filter**: words that always keep a post visible.
   - **Extra keywords** for the built-in categories.
   - **Detection**: enable or disable on-device MiniLM semantic filtering, and check its status.
@@ -93,7 +93,7 @@ print(posts.groupby(['site', 'layer']).size().sort_values(ascending=False))
 
 ## Troubleshooting
 
-- **MiniLM is unavailable**: run `npm run setup` to download the local model and ONNX runtime, then reload the extension.
+- **MiniLM is unavailable**: run `npm run setup` to download the local multilingual model and ONNX runtime, then reload the extension.
 - **The first semantic check is slow**: MiniLM loads when first used; subsequent checks reuse the loaded model.
 - **A site stopped being filtered**: sites change their markup often. Update the selectors in `extension/src/sites.js`.
 

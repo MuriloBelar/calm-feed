@@ -38,7 +38,11 @@
         Filter anything else, such as crypto, politics or spoilers. Keywords match instantly, and example posts guide the on-device model.
       </p>
       <div id="customCategories" class="topic-list"></div>
-      <div class="buttons"><button id="addCategory" type="button">Add a topic</button></div>
+      <div class="topic-entry">
+        <input id="topicInput" type="text" maxlength="80" placeholder="Add a word or phrase" aria-label="Topic to add">
+        <button id="addCategory" type="button">Add</button>
+      </div>
+      <p id="topicStatus" class="muted" role="status" aria-live="polite"></p>
     </section>
 
     <section>

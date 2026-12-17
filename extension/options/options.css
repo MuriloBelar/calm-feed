@@ -43,20 +43,57 @@ select {
   white-space: nowrap;
 }
 
-.topic-editor {
-  border: 1px solid #d9e0e5;
-  border-radius: 10px;
-  margin: 12px 0;
-  padding: 8px 14px 14px;
+.topic-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 104px;
+  overflow-y: auto;
+  padding: 4px 0;
 }
 
-.topic-editor legend {
-  font-weight: 600;
-  padding: 0 5px;
+.topic-chip {
+  align-items: center;
+  background: #eef2f5;
+  border-radius: 16px;
+  display: inline-flex;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 6px 3px 10px;
 }
 
-.topic-editor textarea {
-  resize: vertical;
+.topic-chip__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topic-chip__remove {
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: inherit;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.topic-entry {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.topic-entry input {
+  flex: 1;
+  min-width: 0;
+}
+
+.topic-entry button {
+  flex: 0 0 auto;
+  padding: 7px 16px;
 }
 
 .quiet {
@@ -86,6 +123,6 @@ summary h2 {
 
 @media (prefers-color-scheme: dark) {
   .page-header { background: #111827; }
-  .topic-editor { border-color: #374151; }
+  .topic-chip { background: #253244; }
   a { color: #93c5fd; }
 }

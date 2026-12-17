@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import test from 'node:test';
 
 const require = createRequire(import.meta.url);
-const { buildPrototypes, classifyEmbedding, createEmbeddingCache, exampleSets } = require('../extension/src/ml-core.js');
+const { buildPrototypes, classifyEmbedding, createEmbeddingCache, exampleSets, topicExamples } = require('../extension/src/ml-core.js');
 require('../extension/src/settings.js');
 
 function close(left, right) {
@@ -30,6 +30,24 @@ test('includes custom topic examples in embedding prototypes', async () => {
 
   assert.deepEqual(prototypes.categories['work-stress'], [[0, 1]]);
   assert.deepEqual(classifyEmbedding([0, 1], prototypes, { enabledCategories: ['work-stress'] }).categories, ['work-stress']);
+});
+
+test('adds English and Portuguese label sentences to custom topic examples', () => {
+  const examples = topicExamples({ label: 'Crypto', examples: ['crypto'] });
+
+  assert.equal(examples.length, 7);
+  assert.ok(examples.includes('Content related to Crypto.'));
+  assert.ok(examples.includes('Conteúdo relacionado a Crypto.'));
+});
+
+test('custom doomerism topics reuse the built-in meaning examples', () => {
+  const examples = topicExamples({ label: 'Doomerism', keywords: ['doom'], examples: ['doomerism'] });
+  const keywordExamples = topicExamples({ label: 'My topic', keywords: ['catastrofismo'] });
+
+  for (const example of exampleSets.doomerism) {
+    assert.ok(examples.includes(example), example);
+    assert.ok(keywordExamples.includes(example), example);
+  }
 });
 
 test('appends additional examples to built-in embedding prototypes', async () => {
@@ -65,7 +83,7 @@ test('higher sensitivity lowers the similarity threshold', () => {
     categories: { hate: [[1, 0]] },
     neutral: [[-1, 0]],
   };
-  const textEmbedding = [0.65, Math.sqrt(1 - 0.65 ** 2)];
+  const textEmbedding = [0.55, Math.sqrt(1 - 0.55 ** 2)];
 
   assert.deepEqual(classifyEmbedding(textEmbedding, prototypes, { sensitivity: 1 }).categories, []);
   assert.deepEqual(classifyEmbedding(textEmbedding, prototypes, { sensitivity: 5 }).categories, ['hate']);

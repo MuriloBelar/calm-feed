@@ -42,6 +42,15 @@ test('the bare term AI uses a lower-weight match and neutral non-AI text stays u
   assert.deepEqual(classify('The library opens at nine and the exhibit runs through Friday.').categories, []);
 });
 
+test('uppercase Portuguese IA matches AI while the lowercase verb does not', () => {
+  assert.ok(classify('IA está mudando a forma como as pessoas trabalham.').categories.includes('ai'));
+  assert.deepEqual(classify('Eu ia sair mais tarde.').categories, []);
+
+  const topic = { customCategories: [{ id: 'ai-topic', keywords: ['IA'] }] };
+  assert.ok(classify('Pesquisadores apresentaram um novo modelo de IA.', topic).categories.includes('ai-topic'));
+  assert.deepEqual(classify('Eu ia sair mais tarde.', topic).categories, []);
+});
+
 test('does not flag ordinary neutral feed content', () => {
   const result = classify('The library opens at nine and the new exhibit runs through Friday.');
 
@@ -63,6 +72,32 @@ test('topic keywords are matched without regard to case or punctuation', () => {
 
   assert.ok(result.categories.includes('muddy'));
   assert.deepEqual(classify('projectmuddy', { customCategories: [{ id: 'muddy', keywords: ['project muddy'] }] }).categories, []);
+});
+
+test('topic and category keywords ignore accents and match longer word forms', () => {
+  const topic = { customCategories: [{ id: 'war', keywords: ['guerra'] }] };
+  const accentedTopic = { customCategories: [{ id: 'politics', keywords: ['política'] }] };
+
+  assert.ok(classify('As guerras continuam', topic).categories.includes('war'));
+  assert.ok(classify('As politicas mudaram', accentedTopic).categories.includes('politics'));
+  assert.ok(classify('Modelos surgiram', {
+    categoryKeywords: { ai: ['modelo'] },
+  }).categories.includes('ai'));
+});
+
+test('short keywords do not match word prefixes and never-filter terms stay exact', () => {
+  const options = {
+    customCategories: [{ id: 'war', keywords: ['war'] }],
+    allowKeywords: ['crypto'],
+  };
+
+  assert.deepEqual(classify('A warm day in the garden', options).categories, []);
+  assert.deepEqual(classify('Cryptocurrency is volatile', options).categories, []);
+});
+
+test('built-in keyword rules recognize high-signal Portuguese phrases', () => {
+  assert.ok(classify('A inteligência artificial criou este texto', { sensitivity: 1 }).categories.includes('ai'));
+  assert.ok(classify('Voltem para o seu país', { sensitivity: 1 }).categories.includes('hate'));
 });
 
 test('custom topics match their own category and never-filter words take precedence', () => {
