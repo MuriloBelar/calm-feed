@@ -11,9 +11,11 @@
   let settings = CalmFeedSettings.normalize();
   let seenText = new WeakMap();
   let revealed = new WeakSet();
+  let semanticFailures = new WeakMap();
   const historyKeys = new WeakMap();
   const flagged = new Set();
   let scanTimer = null;
+  let retryTimer = null;
   let lastReportedCount = -1;
   let observer = null;
   let stopped = false;
@@ -42,6 +44,7 @@
     stopped = true;
     if (observer) observer.disconnect();
     clearTimeout(scanTimer);
+    clearTimeout(retryTimer);
     document.removeEventListener('click', handleClick, true);
     try {
       api.runtime.onMessage.removeListener(handleMessage);
@@ -110,18 +113,45 @@
     send({ type: 'stats', count: flagged.size });
   }
 
+  function retrySemantic(items) {
+    let delay = 0;
+    for (const { element, text } of items) {
+      if (!element.isConnected) continue;
+      const previous = semanticFailures.get(element);
+      const attempts = previous && previous.text === text ? previous.attempts : 0;
+      if (attempts >= 3) continue;
+      semanticFailures.set(element, { text, attempts: attempts + 1 });
+      seenText.delete(element);
+      delay = Math.max(delay, 1500 * (attempts + 1));
+    }
+    if (!delay) return;
+    if (retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      scan();
+    }, delay);
+  }
+
   async function classifySemantic(items) {
     for (let index = 0; index < items.length; index += batchSize) {
       const batch = items.slice(index, index + batchSize);
       const response = await send({ type: 'classify', texts: batch.map((item) => item.text) });
       if (!alive()) return;
-      if (!response || !Array.isArray(response.results)) continue;
+      const results = response && Array.isArray(response.results) ? response.results : [];
+      const failed = [];
 
       batch.forEach(({ element, text }, resultIndex) => {
-        const result = response.results[resultIndex];
         // Skip results for posts whose text changed while the request was in flight.
-        if (result && settings.enabled && seenText.get(element) === text) apply(element, text, result, result.layer);
+        if (!settings.enabled || seenText.get(element) !== text) return;
+        const result = results[resultIndex];
+        if (result) {
+          semanticFailures.delete(element);
+          apply(element, text, result, result.layer);
+        } else {
+          failed.push({ element, text });
+        }
       });
+      if (failed.length) retrySemantic(failed);
       reportCount();
     }
   }
@@ -149,6 +179,7 @@
         // The site reused this element for a different post.
         clear(element);
         revealed.delete(element);
+        semanticFailures.delete(element);
       }
       seenText.set(element, text);
       if (text.length < minimumTextLength) continue;
@@ -206,8 +237,11 @@
     settings = nextSettings;
     if (!filterChanged) return;
     [...flagged].forEach(clear);
+    clearTimeout(retryTimer);
+    retryTimer = null;
     seenText = new WeakMap();
     revealed = new WeakSet();
+    semanticFailures = new WeakMap();
     scan();
   }
 

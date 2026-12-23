@@ -35,8 +35,28 @@ async function ensureOffscreenDocument() {
   await offscreenCreation;
 }
 
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForOffscreenReady() {
+  const deadline = Date.now() + 5000;
+  let lastError = null;
+  while (Date.now() < deadline) {
+    try {
+      const response = await api.runtime.sendMessage({ type: 'offscreenMlStatus' });
+      if (response && typeof response === 'object') return;
+    } catch (error) {
+      lastError = error;
+    }
+    await wait(50);
+  }
+  throw lastError || new Error('On-device MiniLM did not become ready');
+}
+
 async function classifyWithMiniLM(texts, settings) {
   await ensureOffscreenDocument();
+  await waitForOffscreenReady();
   const response = await api.runtime.sendMessage({
     type: 'offscreenMlClassify',
     texts,

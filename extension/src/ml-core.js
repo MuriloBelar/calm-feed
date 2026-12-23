@@ -138,7 +138,7 @@
   function sensitivityThreshold(sensitivity) {
     const value = Number(sensitivity);
     const normalized = Number.isFinite(value) ? Math.min(5, Math.max(1, Math.round(value))) : 3;
-    return 0.58 - (normalized - 1) * 0.09;
+    return 0.56 - (normalized - 1) * 0.095;
   }
 
   function sensitivityMargin(sensitivity) {

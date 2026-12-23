@@ -54,9 +54,6 @@ document.getElementById('reveal').addEventListener('click', async () => {
   refreshStats();
 });
 document.getElementById('options').addEventListener('click', () => api.runtime.openOptionsPage());
-document.getElementById('insights').addEventListener('click', () => {
-  api.tabs.create({ url: api.runtime.getURL('insights/insights.html') });
-});
 
 CalmFeedSettings.load(api).then((loaded) => {
   settings = loaded;

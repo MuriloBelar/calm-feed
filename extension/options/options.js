@@ -183,6 +183,10 @@ $('topicInput').addEventListener('keydown', (event) => {
 });
 $('topicInput').addEventListener('input', () => { $('topicStatus').textContent = ''; });
 
+$('openInsights').addEventListener('click', () => {
+  api.tabs.create({ url: api.runtime.getURL('insights/insights.html') });
+});
+
 $('exportProfile').addEventListener('click', () => {
   readForm();
   const profile = CalmFeedSettings.toProfile(settings);
