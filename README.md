@@ -41,7 +41,7 @@ Each post goes through up to two layers:
 
 ## Using it
 
-- **Popup**: turn filtering on or off, toggle categories, choose **Hide** or **Blur (click to reveal)**, set sensitivity, or reveal everything on the current page.
+- **Popup**: turn filtering on or off, choose **Hide** or **Blur (click to reveal)**, set sensitivity, or reveal everything on the current page.
 - **Settings** (saved automatically):
   - **Filtering**: mode, sensitivity, categories and sites.
   - **Your topics** (up to 20): add a word or phrase; keyword matches are instant, and the multilingual model can catch related wording, including Portuguese.

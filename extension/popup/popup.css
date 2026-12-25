@@ -22,18 +22,6 @@ h1 {
   margin: 6px 0 10px;
 }
 
-fieldset {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  margin: 0 0 10px;
-  padding: 6px 10px;
-}
-
-fieldset label {
-  display: block;
-  padding: 3px 0;
-}
-
 .row {
   display: flex;
   justify-content: space-between;
@@ -59,7 +47,6 @@ button {
 
 @media (prefers-color-scheme: dark) {
   body { background: #111827; color: #e5e7eb; }
-  fieldset { border-color: #374151; }
   button { background: #1f2937; color: #e5e7eb; border-color: #4b5563; }
 }
 
