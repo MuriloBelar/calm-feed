@@ -3,9 +3,15 @@
     {
       id: 'x',
       hosts: ['x.com', 'twitter.com'],
-      postSelector: 'article[data-testid="tweet"]',
-      textSelectors: ['[data-testid="tweetText"]', '[data-testid="card.wrapper"]'],
+      postSelector: 'article[data-testid="tweet"], article[role="article"], main article',
+      outermostOnly: true,
+      textSelectors: [
+        '[data-testid="tweetText"]',
+        'div[dir="auto"].whitespace-pre-wrap',
+        '[data-testid="card.wrapper"]',
+      ],
       permalinkSelector: 'a[href*="/status/"]',
+      permalinkAncestorSelector: '[data-href*="/status/"]',
     },
     {
       id: 'linkedin',
@@ -136,18 +142,28 @@
     return false;
   }
 
-  function permalink(site, element) {
-    if (!site.permalinkSelector || !element || !element.querySelector) return '';
-    const link = element.querySelector(site.permalinkSelector);
-    if (!link) return '';
-    if (link.href) return link.href;
-    const href = link.getAttribute && link.getAttribute('href');
-    if (!href) return '';
+  function absoluteUrl(value) {
+    if (!value) return '';
     try {
-      return new URL(href, globalThis.location && globalThis.location.href).href;
+      return new URL(value, globalThis.location && globalThis.location.href).href;
     } catch {
-      return href;
+      return value;
     }
+  }
+
+  function permalink(site, element) {
+    if (!element || !element.querySelector) return '';
+    const link = site.permalinkSelector && element.querySelector(site.permalinkSelector);
+    if (link) {
+      const href = link.href || (link.getAttribute && link.getAttribute('href'));
+      if (href) return absoluteUrl(href);
+    }
+    if (site.permalinkAncestorSelector && element.closest) {
+      const wrapper = element.closest(site.permalinkAncestorSelector);
+      const href = wrapper && wrapper.getAttribute('data-href');
+      if (href) return absoluteUrl(href);
+    }
+    return '';
   }
 
   const exported = { sites, detect, extractText, isNestedPost, permalink };

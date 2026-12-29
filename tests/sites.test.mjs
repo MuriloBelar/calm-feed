@@ -6,6 +6,57 @@ const require = createRequire(import.meta.url);
 const { detect, extractText, isNestedPost, permalink } = require('../extension/src/sites.js');
 const { classify } = require('../extension/src/classifier.js');
 
+test('detects X legacy and rewritten posts and extracts text from both', () => {
+  const x = detect('x.com');
+
+  assert.ok(x);
+  assert.equal(x.id, 'x');
+  assert.match(x.postSelector, /article\[data-testid="tweet"\]/);
+  assert.match(x.postSelector, /main article/);
+  assert.equal(x.outermostOnly, true);
+
+  const legacyText = 'Claude is an AI assistant that can help write code.';
+  const legacy = {
+    querySelector(selector) {
+      if (selector === '[data-testid="tweetText"]') return { textContent: legacyText };
+      return null;
+    },
+  };
+  assert.equal(extractText(x, legacy), legacyText);
+
+  const newText = 'Claude Code builds software from a prompt.';
+  const rewritten = {
+    querySelector(selector) {
+      if (selector === 'div[dir="auto"].whitespace-pre-wrap') return { textContent: newText };
+      return null;
+    },
+  };
+  assert.equal(extractText(x, rewritten), newText);
+});
+
+test('skips quote posts nested inside an X post', () => {
+  const x = detect('x.com');
+  const outer = { parentElement: null };
+  const inner = { parentElement: outer };
+  const candidates = new Set([outer, inner]);
+
+  assert.equal(isNestedPost(x, outer, candidates), false);
+  assert.equal(isNestedPost(x, inner, candidates), true);
+});
+
+test('finds an X permalink from the wrapper data-href in the rewritten app', () => {
+  const x = detect('x.com');
+  const element = {
+    querySelector: () => null,
+    closest(selector) {
+      assert.match(selector, /data-href/);
+      return { getAttribute: (name) => name === 'data-href' ? '/someone/status/123' : null };
+    },
+  };
+
+  assert.equal(permalink(x, element), '/someone/status/123');
+});
+
 test('detects LinkedIn and its activity, article, and legacy post selectors', () => {
   const linkedin = detect('www.linkedin.com');
 
